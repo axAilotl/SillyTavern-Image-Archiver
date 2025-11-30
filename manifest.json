@@ -1,0 +1,12 @@
+{
+    "display_name": "Image Archiver",
+    "loading_order": 1,
+    "requires": [],
+    "optional": [],
+    "js": "dist/index.js",
+    "css": "dist/style.css",
+    "author": "SillyTavern",
+    "version": "1.0.0",
+    "homePage": "https://github.com/SillyTavern/SillyTavern-Image-Archiver",
+    "auto_update": true
+}

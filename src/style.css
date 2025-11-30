@@ -1,0 +1,106 @@
+.image-archiver-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 5px 0;
+}
+
+.image-archiver-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.image-archiver-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.image-archiver-btn.archive {
+    background: var(--SmartThemeBlurTintColor);
+    border: 1px solid var(--SmartThemeBorderColor);
+}
+
+.image-archiver-btn.archive:hover {
+    background: var(--SmartThemeQuoteColor);
+}
+
+.image-archiver-btn.revert {
+    background: transparent;
+    border: 1px solid var(--SmartThemeBorderColor);
+}
+
+.image-archiver-btn.revert:hover {
+    background: var(--SmartThemeBlurTintColor);
+}
+
+.image-archiver-btn.newchat {
+    background: var(--SmartThemeQuoteColor);
+    border: 1px solid var(--SmartThemeBorderColor);
+}
+
+.image-archiver-btn.newchat:hover {
+    filter: brightness(1.2);
+}
+
+.image-archiver-btn.refresh {
+    background: transparent;
+    border: 1px solid var(--SmartThemeBorderColor);
+}
+
+.image-archiver-btn.refresh:hover {
+    background: var(--SmartThemeBlurTintColor);
+}
+
+.image-archiver-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.image-archiver-status {
+    font-size: 12px;
+    color: var(--SmartThemeEmColor);
+    min-height: 18px;
+}
+
+.image-archiver-info {
+    font-size: 11px;
+    color: var(--SmartThemeQuoteColor);
+    padding: 8px;
+    background: var(--SmartThemeBlurTintColor);
+    border-radius: 4px;
+    margin-top: 5px;
+}
+
+.image-archiver-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.image-archiver-backup-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--SmartThemeQuoteColor);
+}
+
+.image-archiver-backup-info .fa-check-circle {
+    color: #4caf50;
+}
+
