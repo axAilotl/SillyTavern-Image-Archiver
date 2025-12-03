@@ -215,7 +215,7 @@ async function visualNovelSetCharacterSprites(vnContainer, spriteFolderName, exp
             spriteCache[memberSpriteFolderName] = await getSpritesList(memberSpriteFolderName);
         }
 
-        const prevExpressionSrc = expressionImage.find('img').attr('src') || null;
+        const prevExpressionSrc = expressionImage.find('.expression').attr('src') || null;
 
         if (!originalExpression && Array.isArray(spriteCache[memberSpriteFolderName]) && spriteCache[memberSpriteFolderName].length > 0) {
             expression = await getLastMessageSprite(avatar);
@@ -227,7 +227,7 @@ async function visualNovelSetCharacterSprites(vnContainer, spriteFolderName, exp
                 await validateImages(memberSpriteFolderName, true);
                 setExpressionOverrideHtml(true); // <= force clear expression override input
                 const path = spriteFile?.imageSrc || '';
-                img = expressionImage.find('img');
+                img = expressionImage.find('.expression');
                 await setImage(img, path);
             }
             expressionImage.toggleClass('hidden', !spriteFile);
@@ -239,7 +239,7 @@ async function visualNovelSetCharacterSprites(vnContainer, spriteFolderName, exp
             $('#visual-novel-wrapper').append(template);
             dragElement($(template[0]));
             template.toggleClass('hidden', !spriteFile);
-            img = template.find('img');
+            img = template.find('.expression');
             await setImage(img, spriteFile?.imageSrc || '');
             const fadeInPromise = new Promise(resolve => {
                 template.fadeIn(250, () => resolve());
@@ -380,88 +380,87 @@ export async function visualNovelUpdateLayers(container) {
 }
 
 /**
- * Sets the expression for the given character image.
- * @param {JQuery<HTMLElement>} img - The image element to set the image on
- * @param {string} path - The path to the image
- * @returns {Promise<void>} - A promise that resolves when the image is set
+ * Sets the expression for the given character image/video.
+ * @param {JQuery<HTMLElement>} element - The element to set the image/video on
+ * @param {string} path - The path to the image/video
+ * @returns {Promise<void>} - A promise that resolves when the image/video is set
  */
-async function setImage(img, path) {
-    // Cohee: If something goes wrong, uncomment this to return to the old behavior
-    /*
-    img.attr('src', path);
-    img.removeClass('default');
-    img.off('error');
-    img.on('error', function () {
-        console.debug('Error loading image', path);
-        $(this).off('error');
-        $(this).attr('src', '');
-    });
-    */
-
+async function setImage(element, path) {
     return new Promise(resolve => {
-        const prevExpressionSrc = img.attr('src');
-        const expressionClone = img.clone();
-        const originalId = img.data('filename');
+        const prevExpressionSrc = element.attr('src');
+        const isVideo = path.toLowerCase().endsWith('.webm');
+        const originalId = element.data('filename');
+        const originalElementId = element.attr('id');
 
         //only swap expressions when necessary
-        if (prevExpressionSrc !== path && !img.hasClass('expression-animating')) {
-            //clone expression
-            expressionClone.addClass('expression-clone');
+        if (prevExpressionSrc !== path && !element.hasClass('expression-animating')) {
+            let expressionClone;
+            if (isVideo) {
+                expressionClone = $('<video autoplay loop muted playsinline class="expression expression-clone">');
+            } else {
+                expressionClone = $('<img class="expression expression-clone">');
+            }
+
             //make invisible and remove id to prevent double ids
             //must be made invisible to start because they share the same Z-index
-            expressionClone.data('filename', '').css({ opacity: 0 });
+            expressionClone.attr('id', '').css({ opacity: 0 });
             //add new sprite path to clone src
             expressionClone.attr('src', path);
             //add invisible clone to html
-            expressionClone.appendTo(img.parent());
+            expressionClone.appendTo(element.parent());
 
             const duration = 200;
 
             //add animation flags to both images
             //to prevent multiple expression changes happening simultaneously
-            img.addClass('expression-animating');
+            element.addClass('expression-animating');
 
             // Set the parent container's min width and height before running the transition
-            const imgWidth = img.width();
-            const imgHeight = img.height();
-            const expressionHolder = img.parent();
+            const imgWidth = element.width();
+            const imgHeight = element.height();
+            const expressionHolder = element.parent();
             expressionHolder.css('min-width', imgWidth > 100 ? imgWidth : 100);
             expressionHolder.css('min-height', imgHeight > 100 ? imgHeight : 100);
 
             //position absolute prevent the original from jumping around during transition
-            img.css('position', 'absolute').width(imgWidth).height(imgHeight);
+            element.css('position', 'absolute').width(imgWidth).height(imgHeight);
             expressionClone.addClass('expression-animating');
             //fade the clone in
-            expressionClone.css({
-                opacity: 0,
-            }).animate({
+            expressionClone.animate({
                 opacity: 1,
             }, duration)
                 //when finshed fading in clone, fade out the original
                 .promise().done(function () {
-                    img.animate({
+                    element.animate({
                         opacity: 0,
-                    }, duration);
-                    //remove old expression
-                    img.remove();
-                    //replace ID so it becomes the new 'original' expression for next change
-                    expressionClone.data('filename', originalId);
-                    expressionClone.removeClass('expression-animating');
+                    }, duration, function () {
+                        //remove old expression
+                        element.remove();
+                        //replace ID so it becomes the new 'original' expression for next change
+                        expressionClone.attr('id', originalElementId);
+                        expressionClone.removeClass('expression-animating expression-clone');
+                        expressionClone.data('filename', originalId);
 
-                    // Reset the expression holder min height and width
-                    expressionHolder.css('min-width', 100);
-                    expressionHolder.css('min-height', 100);
+                        // Reset the expression holder min height and width
+                        expressionHolder.css('min-width', 100);
+                        expressionHolder.css('min-height', 100);
 
-                    if (expressionClone.prop('complete')) {
-                        resolve();
-                    } else {
-                        expressionClone.one('load', () => resolve());
-                    }
+                        if (isVideo) {
+                            if (expressionClone[0].readyState >= 2) {
+                                resolve();
+                            } else {
+                                expressionClone.one('loadeddata', () => resolve());
+                            }
+                        } else {
+                            if (expressionClone.prop('complete')) {
+                                resolve();
+                            } else {
+                                expressionClone.one('load', () => resolve());
+                            }
+                        }
+                    });
                 });
 
-            expressionClone.removeClass('expression-clone');
-
-            expressionClone.removeClass('default');
             expressionClone.off('error');
             expressionClone.on('error', function () {
                 console.debug('Expression image error', path);
@@ -858,7 +857,12 @@ async function uploadSpriteCommand({ name, label, folder = null, spriteName = nu
     try {
         const response = await fetch(imageUrl);
         const blob = await response.blob();
-        const file = new File([blob], 'image.png', { type: 'image/png' });
+        let ext = 'png';
+        if (blob.type === 'image/webp') ext = 'webp';
+        if (blob.type === 'image/jpeg') ext = 'jpg';
+        if (blob.type === 'image/gif') ext = 'gif';
+        if (blob.type === 'video/webm') ext = 'webm';
+        const file = new File([blob], `image.${ext}`, { type: blob.type });
 
         const formData = new FormData();
         formData.append('name', folder); // this is the folder or character name
@@ -1136,9 +1140,9 @@ function getLastCharacterMessage() {
 
 function removeExpression() {
     lastMessage = null;
-    $('img.expression').off('error');
-    $('img.expression').prop('src', '');
-    $('img.expression').removeClass('default');
+    $('.expression').off('error');
+    $('.expression').prop('src', '');
+    $('.expression').removeClass('default');
     $('#open_chat_expressions').hide();
     $('#no_chat_expressions').show();
 }
@@ -1491,7 +1495,7 @@ function chooseSpriteForExpression(spriteFolderName, expression, { prevExpressio
  */
 async function setExpression(spriteFolderName, expression, { force = false, overrideSpriteFile = null } = {}) {
     await validateImages(spriteFolderName);
-    const img = $('img.expression');
+    const img = $('.expression');
     const prevExpressionSrc = img.attr('src');
     const expressionClone = img.clone();
 
@@ -1747,7 +1751,7 @@ async function onExpressionFallbackChanged() {
             break;
     }
 
-    const img = $('img.expression');
+    const img = $('.expression');
     const spriteFolderName = img.attr('data-sprite-folder-name');
     const expression = img.attr('data-expression');
 

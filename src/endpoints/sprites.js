@@ -119,7 +119,7 @@ router.get('/get', function (request, response) {
             sprites = fs.readdirSync(spritesPath)
                 .filter(file => {
                     const mimeType = mime.lookup(file);
-                    return mimeType && mimeType.startsWith('image/');
+                    return mimeType && (mimeType.startsWith('image/') || mimeType === 'video/webm');
                 })
                 .map((file) => {
                     const pathToSprite = path.join(spritesPath, file);
@@ -129,10 +129,16 @@ router.get('/get', function (request, response) {
                     // Extract the label from the filename via regex, which can be suffixed with a sub-name, either connected with a dash or a dot.
                     // Examples: joy.png, joy-1.png, joy.expressive.png
                     const label = fileName.match(/^(.+?)(?:[-\\.].*?)?$/)?.[1] ?? fileName;
+                    
+                    let relativeName = sanitize(name);
+                    if (isSubfolder) {
+                        const nameParts = name.split('/');
+                        relativeName = `${sanitize(nameParts[0])}/${sanitize(nameParts[1])}`;
+                    }
 
                     return {
                         label: label,
-                        path: `/characters/${name}/${file}` + (mtime ? `?t=${mtime}` : ''),
+                        path: `/characters/${relativeName}/${file}` + (mtime ? `?t=${mtime}` : ''),
                     };
                 });
         }

@@ -432,7 +432,7 @@ export async function getImageBuffers(zipFilePath) {
                 zipfile.readEntry();
                 zipfile.on('entry', (entry) => {
                     const mimeType = mime.lookup(entry.fileName);
-                    if (mimeType && mimeType.startsWith('image/') && !entry.fileName.startsWith('__MACOSX')) {
+                    if (mimeType && (mimeType.startsWith('image/') || mimeType === 'video/webm') && !entry.fileName.startsWith('__MACOSX')) {
                         zipfile.openReadStream(entry, (err, readStream) => {
                             if (err) {
                                 reject(err);
